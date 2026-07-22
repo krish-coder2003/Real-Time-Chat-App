@@ -1,0 +1,47 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: #f5f7fb;
+}
+
+a {
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+input {
+  font-family: inherit;
+}
+
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-layout {
+  min-height: 100vh;
+  min-height: 100dvh; /* handles mobile address bar */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Mobile — remove padding so chat goes edge-to-edge */
+@media (max-width: 480px) {
+  .app-layout {
+    padding: 0;
+  }
+}
