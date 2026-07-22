@@ -43,7 +43,7 @@ function Login() {
       // Navigate to chat page
       navigate("/chat");
 
-    } catch (err) {
+    } catch {
       setError("Something went wrong. Try again.");
     }
   };

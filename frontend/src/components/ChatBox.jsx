@@ -31,7 +31,7 @@ function ChatBox() {
             setError("Failed to load messages");
             setLoading(false);
         });
-}, []);
+}, [setMessages]);
 
     // Auto scroll
     useEffect(() => {
