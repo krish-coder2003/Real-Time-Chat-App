@@ -20,6 +20,13 @@ router.post("/register", authLimiter, async (req, res) => {
         if (!name || !email || !password)
             return res.status(400).json({ error: "All fields are required" });
 
+        if (password.length < 8) {
+            return res.status(400).json({ error: "Password must be at least 8 characters long" });
+        }
+        if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+            return res.status(400).json({ error: "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character" });
+        }
+
         const existing = await User.findOne({ email });
         if (existing)
             return res.status(409).json({ error: "Email already registered" });
