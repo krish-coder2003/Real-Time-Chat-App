@@ -107,7 +107,7 @@ io.on("connection", (socket) => {
             const newMessage = new Message({
                 text: data.text.trim(),
                 sender: socket.user.name,
-                time: new Date().toLocaleTimeString()
+                time: new Date()
             });
             await newMessage.save();
             io.emit("receive-message", newMessage);

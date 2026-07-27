@@ -4,6 +4,11 @@ function Message({ text, sender, time }) {
   const isMyMessage =
     sender === localStorage.getItem("name");
 
+  const formattedTime = time ? new Date(time).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  }) : "";
+
   return (
 
     <div
@@ -31,7 +36,7 @@ function Message({ text, sender, time }) {
         </div>
 
         <div className="message-time">
-          {time}
+          {formattedTime}
         </div>
 
       </div>

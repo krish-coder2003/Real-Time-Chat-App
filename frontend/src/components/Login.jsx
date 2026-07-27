@@ -9,12 +9,14 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
   // Login Function
   const handleLogin = async () => {
     setError("");
+    setLoading(true);
     try {
       const res = await api.post("/login", { email, password });
 
@@ -29,6 +31,8 @@ function Login() {
 
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong. Try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -47,6 +51,7 @@ function Login() {
         placeholder="Enter Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+        disabled={loading}
       />
 
       <input
@@ -55,6 +60,7 @@ function Login() {
         placeholder="Enter Password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
+        disabled={loading}
       />
 
       {error && (
@@ -66,13 +72,15 @@ function Login() {
       <button
         className="login-btn"
         onClick={handleLogin}
+        disabled={loading}
       >
-        Login
+        {loading ? "Logging in..." : "Login"}
       </button>
 
       <Link
         className="register-link"
         to="/register"
+        style={{ pointerEvents: loading ? 'none' : 'auto', opacity: loading ? 0.6 : 1 }}
       >
         Don't have an account? Register
       </Link>

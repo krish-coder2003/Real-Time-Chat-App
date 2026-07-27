@@ -9,11 +9,13 @@ function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
   const handleRegister = async () => {
     setError("");
+    setLoading(true);
     try {
       await api.post("/register", {
         name,
@@ -23,6 +25,8 @@ function Register() {
       navigate("/");
     } catch (err) {
       setError(err.response?.data?.error || "Registration failed. Try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -41,6 +45,7 @@ function Register() {
         placeholder="Enter Name"
         value={name}
         onChange={(e) => setName(e.target.value)}
+        disabled={loading}
       />
 
       <input
@@ -49,6 +54,7 @@ function Register() {
         placeholder="Enter Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+        disabled={loading}
       />
 
       <input
@@ -57,6 +63,7 @@ function Register() {
         placeholder="Enter Password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
+        disabled={loading}
       />
 
       {error && <p className="error-text">{error}</p>}
@@ -64,13 +71,15 @@ function Register() {
       <button
         className="register-btn"
         onClick={handleRegister}
+        disabled={loading}
       >
-        Register
+        {loading ? "Registering..." : "Register"}
       </button>
 
       <Link
         className="login-link"
         to="/"
+        style={{ pointerEvents: loading ? 'none' : 'auto', opacity: loading ? 0.6 : 1 }}
       >
         Already have an account? Login
       </Link>
