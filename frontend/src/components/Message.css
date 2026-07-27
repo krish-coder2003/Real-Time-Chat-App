@@ -48,6 +48,19 @@
   opacity: 0.8;
 }
 
+.message-status {
+  font-size: 12px;
+  margin-left: 6px;
+}
+
+.message-status.sent {
+  color: #d1d5db;
+}
+
+.message-status.read {
+  color: #38bdf8;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

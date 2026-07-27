@@ -136,3 +136,50 @@
     padding: 12px;
   }
 }
+
+.reconnection-banner {
+  background: #ef4444;
+  color: white;
+  text-align: center;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  width: 100%;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+.load-more-btn {
+  display: block;
+  margin: 10px auto;
+  padding: 8px 16px;
+  background: #e5e7eb;
+  color: #4b5563;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.load-more-btn:hover {
+  background: #d1d5db;
+  color: #1f2937;
+}
+
+.typing-indicator-wrapper {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: transparent;
+}
+
+.typing-text {
+  font-size: 13px;
+  color: #6b7280;
+  font-style: italic;
+}

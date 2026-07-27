@@ -23,6 +23,7 @@ mongoose.connect(process.env.MONGO_URI)
 
 app.use("/", require("./routes/auth"));
 app.use("/", require("./routes/messages"));
+app.use("/", require("./routes/users"));
 
 const server = http.createServer(app);
 
@@ -89,11 +90,23 @@ io.on("connection", (socket) => {
     }
     onlineUsers.get(userId).sockets.add(socket.id);
 
-    // Broadcast the updated online users list
+    // Broadcast the updated online users list globally
     io.emit("online-users", getOnlineList());
 
+    // Join Room Event
+    socket.on("join-room", ({ room }) => {
+        if (socket.currentRoom) {
+            socket.leave(socket.currentRoom);
+        }
+        socket.join(room);
+        socket.currentRoom = room;
+        console.log(`User ${userName} joined room: ${room}`);
+    });
+
+    // Send Message Event (Scoped to Room)
     socket.on("send-message", async (data) => {
-        if (!data.text || data.text.trim() === "") return;
+        const { text, room } = data;
+        if (!text || text.trim() === "" || !room) return;
 
         // Socket message rate limiting (500ms throttle)
         const now = Date.now();
@@ -105,14 +118,42 @@ io.on("connection", (socket) => {
 
         try {
             const newMessage = new Message({
-                text: data.text.trim(),
-                sender: socket.user.name,
-                time: new Date()
+                text: text.trim(),
+                sender: userName,
+                room,
+                time: new Date(),
+                readBy: [userId] // Sender has read it
             });
             await newMessage.save();
-            io.emit("receive-message", newMessage);
+            io.to(room).emit("receive-message", newMessage);
         } catch (err) {
             console.log("Error saving message:", err);
+        }
+    });
+
+    // Typing Indicator Event
+    socket.on("typing", ({ room, isTyping }) => {
+        if (!room) return;
+        socket.to(room).emit("user-typing", {
+            userId,
+            user: userName,
+            isTyping
+        });
+    });
+
+    // Read Receipts Event
+    socket.on("read-messages", async ({ room }) => {
+        if (!room) return;
+        try {
+            // Add current user to readBy array for all messages in the room
+            await Message.updateMany(
+                { room, readBy: { $ne: userId } },
+                { $addToSet: { readBy: userId } }
+            );
+            // Broadcast read receipts event
+            io.to(room).emit("messages-read", { room, userId });
+        } catch (err) {
+            console.log("Error marking messages as read:", err);
         }
     });
 

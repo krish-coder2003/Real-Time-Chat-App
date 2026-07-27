@@ -1,5 +1,5 @@
 import "./Message.css";
-function Message({ text, sender, time }) {
+function Message({ text, sender, time, readBy = [] }) {
 
   const isMyMessage =
     sender === localStorage.getItem("name");
@@ -37,6 +37,11 @@ function Message({ text, sender, time }) {
 
         <div className="message-time">
           {formattedTime}
+          {isMyMessage && (
+            <span className={`message-status ${readBy.length > 1 ? "read" : "sent"}`}>
+              {readBy.length > 1 ? " ✓✓" : " ✓"}
+            </span>
+          )}
         </div>
 
       </div>
