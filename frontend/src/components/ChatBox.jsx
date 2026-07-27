@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSocket } from "../hooks/useSocket";
 import Message from "./Message";
+import Sidebar from "./Sidebar";
 import api from "../api/axios";
 import "./ChatBox.css";
 
@@ -12,7 +13,7 @@ function ChatBox() {
     const bottomRef = useRef(null);
     const navigate = useNavigate();
     const username = localStorage.getItem("name");
-    const { messages, setMessages, sendMessage } = useSocket();
+    const { messages, setMessages, sendMessage, onlineUsers } = useSocket();
 
     // Auth guard
     useEffect(() => {
@@ -63,36 +64,39 @@ function ChatBox() {
     if (error) return <p>{error}</p>;
 
     return (
-        <div className="chat-container">
-           <div className="chat-messages">
-              <div className="chat-header">
-                    Real Time Chat
-            </div>
-                {messages.map((msg, index) => (
-                    <Message
-                        key={msg._id || index}
-                        text={msg.text}
-                        sender={msg.sender}
-                        time={msg.time}
-                        isOwn={msg.sender === username}
-                    />
-                ))}
-                <div ref={bottomRef} />
-            </div>
+        <div className="chat-layout-wrapper">
+            <Sidebar users={onlineUsers} />
+            <div className="chat-container">
+               <div className="chat-messages">
+                  <div className="chat-header">
+                        Real Time Chat
+                </div>
+                    {messages.map((msg, index) => (
+                        <Message
+                            key={msg._id || index}
+                            text={msg.text}
+                            sender={msg.sender}
+                            time={msg.time}
+                            isOwn={msg.sender === username}
+                        />
+                    ))}
+                    <div ref={bottomRef} />
+                </div>
 
-            <div className="chat-input-area">
-                <input
-                    className="chat-input"
-                    type="text"
-                    placeholder="Type message..."
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    style={{ flex: 1, padding: "10px" }}
-                />
-               <button className="send-btn" onClick={handleSend}>Send</button>
+                <div className="chat-input-area">
+                    <input
+                        className="chat-input"
+                        type="text"
+                        placeholder="Type message..."
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        style={{ flex: 1, padding: "10px" }}
+                    />
+                   <button className="send-btn" onClick={handleSend}>Send</button>
+                </div>
+                <button className="logout-btn" onClick={handleLogout}>Logout</button>
             </div>
-            <button className="logout-btn" onClick={handleLogout}>Logout</button>
         </div>
     );
 }

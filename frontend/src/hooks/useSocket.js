@@ -8,6 +8,7 @@ const socket = io(import.meta.env.VITE_BACKEND_URL || "http://localhost:5000", {
 
 export function useSocket() {
     const [messages, setMessages] = useState([]);
+    const [onlineUsers, setOnlineUsers] = useState([]);
 
     useEffect(() => {
         const username = localStorage.getItem("name");
@@ -19,12 +20,17 @@ export function useSocket() {
             setMessages((prev) => [...prev, data]);
         });
 
+        socket.on("online-users", (users) => {
+            setOnlineUsers(users);
+        });
+
         socket.on("error-message", (data) => {
             alert(data.error || "A socket error occurred");
         });
 
         return () => {
             socket.off("receive-message");
+            socket.off("online-users");
             socket.off("error-message");
             socket.disconnect();
         };
@@ -38,5 +44,5 @@ export function useSocket() {
         }
     };
 
-    return { messages, setMessages, sendMessage };
+    return { messages, setMessages, sendMessage, onlineUsers };
 }

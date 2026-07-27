@@ -1,46 +1,29 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import api from "../api/axios";
 import "./Register.css";
+
 function Register() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
   const handleRegister = async () => {
-
+    setError("");
     try {
-
-      const res = await fetch("http://localhost:5000/register", {
-
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-          name,
-          email,
-          password
-        })
-
+      await api.post("/register", {
+        name,
+        email,
+        password
       });
-
-      const data = await res.json();
-
-      console.log(data);
-
       navigate("/");
-
     } catch (err) {
-
-      console.log(err);
-
+      setError(err.response?.data?.error || "Registration failed. Try again.");
     }
-
   };
 
  return (
@@ -75,6 +58,8 @@ function Register() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
+
+      {error && <p className="error-text">{error}</p>}
 
       <button
         className="register-btn"

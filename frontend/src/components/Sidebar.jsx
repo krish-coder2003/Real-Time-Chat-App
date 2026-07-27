@@ -1,13 +1,5 @@
 import "./Sidebar.css";
-function Sidebar() {
-
-  const users = [
-    "Krishna",
-    "Rahul",
-    "Aman",
-    "Rohit"
-  ];
-
+function Sidebar({ users = [] }) {
   return (
   <div className="sidebar">
 
@@ -18,11 +10,11 @@ function Sidebar() {
     {
       users.map((user, index) => (
         <div
-          key={index}
+          key={user.id || index}
           className="user-item"
         >
           <span className="online-indicator"></span>
-          {user}
+          {user.name}
         </div>
       ))
     }

@@ -69,8 +69,28 @@ io.use(async (socket, next) => {
     }
 });
 
+const onlineUsers = new Map(); // userId -> { name, sockets: Set }
+
+const getOnlineList = () => {
+    return Array.from(onlineUsers.entries()).map(([id, data]) => ({
+        id,
+        name: data.name
+    }));
+};
+
 io.on("connection", (socket) => {
     console.log("Connected:", socket.user.name);
+
+    const userId = socket.user.id;
+    const userName = socket.user.name;
+
+    if (!onlineUsers.has(userId)) {
+        onlineUsers.set(userId, { name: userName, sockets: new Set() });
+    }
+    onlineUsers.get(userId).sockets.add(socket.id);
+
+    // Broadcast the updated online users list
+    io.emit("online-users", getOnlineList());
 
     socket.on("send-message", async (data) => {
         if (!data.text || data.text.trim() === "") return;
@@ -98,6 +118,14 @@ io.on("connection", (socket) => {
 
     socket.on("disconnect", () => {
         console.log("Disconnected:", socket.user.name);
+        if (onlineUsers.has(userId)) {
+            const userObj = onlineUsers.get(userId);
+            userObj.sockets.delete(socket.id);
+            if (userObj.sockets.size === 0) {
+                onlineUsers.delete(userId);
+            }
+        }
+        io.emit("online-users", getOnlineList());
     });
 });
 
