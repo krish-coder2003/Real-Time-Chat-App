@@ -1,17 +1,17 @@
 import { useState, useEffect } from "react";
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:5000", {
-    autoConnect: false
+const socket = io(import.meta.env.VITE_BACKEND_URL || "http://localhost:5000", {
+    autoConnect: false,
+    withCredentials: true
 });
 
 export function useSocket() {
     const [messages, setMessages] = useState([]);
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
-        if (token) {
-            socket.auth = { token };
+        const username = localStorage.getItem("name");
+        if (username) {
             socket.connect();
         }
 
@@ -19,8 +19,13 @@ export function useSocket() {
             setMessages((prev) => [...prev, data]);
         });
 
+        socket.on("error-message", (data) => {
+            alert(data.error || "A socket error occurred");
+        });
+
         return () => {
             socket.off("receive-message");
+            socket.off("error-message");
             socket.disconnect();
         };
     }, []);

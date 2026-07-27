@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import api from "../api/axios";
 import "./Login.css";
+
 function Login() {
 
   // States
@@ -14,37 +16,19 @@ function Login() {
   const handleLogin = async () => {
     setError("");
     try {
-      const res = await fetch("http://localhost:5000/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email,
-          password
-        })
-      });
+      const res = await api.post("/login", { email, password });
 
-      const data = await res.json();
+      const data = res.data;
 
-      if (!res.ok) {
-        setError(data.error);
-        return;
-      }
-
-      // Save token
-      localStorage.setItem("token", data.token);
-
-      // Save user name
+      // Save user name and ID (no token stored here since it's in httpOnly cookie)
       localStorage.setItem("name", data.name);
-
       localStorage.setItem("userId", data.id);
 
       // Navigate to chat page
       navigate("/chat");
 
-    } catch {
-      setError("Something went wrong. Try again.");
+    } catch (err) {
+      setError(err.response?.data?.error || "Something went wrong. Try again.");
     }
   };
 

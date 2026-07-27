@@ -16,8 +16,8 @@ function ChatBox() {
 
     // Auth guard
     useEffect(() => {
-        const token = localStorage.getItem("token");
-        if (!token) navigate("/");
+        const username = localStorage.getItem("name");
+        if (!username) navigate("/");
     }, [navigate]);
 
     // Load old messages
@@ -44,9 +44,14 @@ function ChatBox() {
         setMessage("");
     };
 
-    const handleLogout = () => {
-        localStorage.removeItem("token");
+    const handleLogout = async () => {
+        try {
+            await api.post("/logout");
+        } catch (err) {
+            console.error("Logout request failed", err);
+        }
         localStorage.removeItem("name");
+        localStorage.removeItem("userId");
         navigate("/");
     };
 

@@ -51,15 +51,50 @@ router.post("/login", authLimiter, async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) return res.status(400).json({ error: "Invalid email or password" });
 
+        // Include tokenVersion for revocation mechanism
         const token = jwt.sign(
-            { id: user._id, name: user.name },
+            { id: user._id, name: user.name, tokenVersion: user.tokenVersion || 0 },
             process.env.JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "1d" } // 1 day expiration
         );
 
-        res.json({ token, name: user.name, id: user._id });
+        // Set httpOnly cookie
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 24 * 60 * 60 * 1000 // 1 day in ms
+        });
+
+        res.json({ name: user.name, id: user._id });
     } catch (err) {
         res.status(500).json({ error: "Login failed" });
+    }
+});
+
+router.post("/logout", async (req, res) => {
+    try {
+        const token = req.cookies?.token;
+        if (token) {
+            try {
+                const decoded = jwt.verify(token, process.env.JWT_SECRET);
+                if (decoded && decoded.id) {
+                    // Revoke the token by incrementing the tokenVersion on the User model
+                    await User.findByIdAndUpdate(decoded.id, { $inc: { tokenVersion: 1 } });
+                }
+            } catch (err) {
+                // Token is already invalid/expired; ignore and proceed to clear cookie
+            }
+        }
+
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict"
+        });
+        res.json({ message: "Logged out successfully" });
+    } catch (err) {
+        res.status(500).json({ error: "Logout failed" });
     }
 });
 
